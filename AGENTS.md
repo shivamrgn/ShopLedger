@@ -74,6 +74,9 @@ Do not "fix" these as a side effect of unrelated work, and do not write new code
 
 - `data/db.json` is live business data, not a fixture. Never edit, reset, reformat or commit changes to it as part of a code change. Do not start the server and exercise write routes against it. Run a copy instead: for example `cp -r` the project to a scratch directory (or point the test override at a temp file) and run there.
 - Changing the db shape needs a backwards-compatible default in `store.ensureStructure` so existing files still load.
-- Keep secrets out of source. Move `adminKey` to an environment variable and fail closed when it is unset. List any required environment variable in this file and in the PR.
+- Keep secrets out of source. Move `adminKey` to an environment variable and fail closed when it is unset. Required/supported environment variables:
+  - `ADMIN_KEY`: secret required for `GET /api/admin/export?key=...` (disabled with `503` when unset).
+  - `SHOPLEDGER_DB`: optional path override for the JSON database (defaults to `data/db.json`, or `/tmp/shopledger-db.json` on Vercel).
+  - `PORT`: HTTP listen port when running `server.js` directly (defaults to `3000`).
 - Never log or echo customer phone numbers, GSTINs or balances beyond what the existing audit log already records.
 - The invoice and the UI interpolate user-supplied strings (customer names, notes, product names) into HTML. `lib/invoice.js` escapes with `esc`, but `public/js/app.js` has no escape helper and assigns HTML strings via `innerHTML` in many places (products, orders, customers, settlements, audit, reconciliation tables). That is a stored-XSS risk. When you touch those renderers, add an escape helper and use it. Never put unescaped data into `innerHTML`.

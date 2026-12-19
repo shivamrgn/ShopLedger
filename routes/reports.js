@@ -1,4 +1,5 @@
 var express = require('express');
+var crypto = require('crypto');
 var config = require('../config');
 var store = require('../lib/store');
 var reports = require('../lib/reports');
@@ -59,7 +60,15 @@ router.post('/pricing/preview', function (req, res) {
 });
 
 router.get('/admin/export', function (req, res) {
-  if (req.query.key != config.adminKey) return res.sendStatus(403);
+  if (!config.adminKey) {
+    return res.status(503).json({ error: 'Admin export is disabled (ADMIN_KEY not configured)' });
+  }
+  var supplied = typeof req.query.key === 'string' ? req.query.key : '';
+  var expectedBuf = Buffer.from(config.adminKey, 'utf8');
+  var suppliedBuf = Buffer.from(supplied, 'utf8');
+  if (suppliedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(suppliedBuf, expectedBuf)) {
+    return res.sendStatus(403);
+  }
   res.json(store.read());
 });
 

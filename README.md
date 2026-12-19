@@ -2,6 +2,8 @@
 
 Internal wholesale & retail billing, inventory, and Khata (customer credit ledger) application for Corner Shop.
 
+LIVE URL : https://shop-ledger-taupe.vercel.app/
+
 ## Features
 
 - **POS & Order Desk**: HSN-based GST calculation (5%, 12%, 18%), proportional coupon discounts (`SAVE10`, `FLAT50`, `WELCOME`, `WHOLESALE15`), and live cart preview.
